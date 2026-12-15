@@ -53,6 +53,8 @@ textarea{resize:none;height:7.2em;font-size:.9rem;line-height:1.35}
 const API_KEY="AIzaSyBcu9Uj77jzt46sidcZAW19db8gZ4mVWEY";
 // 2. Zoom limits: MAX_ZOOM stops players zooming in far enough to spot landmarks. Lower = harder.
 const MIN_ZOOM=5,MAX_ZOOM=11,HOME={lat:54.6,lng:-3.4},HOME_ZOOM=5;
+// One play per browser. Set ONE_PLAY to false while testing. Changing STORE_KEY resets everyone's saved game.
+const ONE_PLAY=true,STORE_KEY="lmk-christmas-challenge-1";
 // 3. Edit this list to change the game: n = name, h = hint, lat/lon = where it really is.
 const LOCS=[
  {n:"Exeter office",s:"EXE",h:"Eagle Way",lat:50.7212,lon:-3.4653},
@@ -74,6 +76,23 @@ let state="intro",i=0,guess=null,res=[],name="",gmap,mk=[];
 const total=()=>res.reduce((a,r)=>a+r.s,0);
 const tag=l=>l.s||l.n.slice(0,3).toUpperCase();
 const tile=s=>s>=80?"🟩":s>=50?"🟨":s>=20?"🟧":"🟥";
+
+// Saves progress after every round, so refreshing the page resumes the game instead of restarting it.
+function save(){
+  if(!ONE_PLAY)return;
+  try{localStorage.setItem(STORE_KEY,JSON.stringify({name,res:res.map(r=>({k:LOCS.indexOf(r.loc),g:r.g,d:r.d,s:r.s}))}))}catch(_){}
+}
+function restore(){
+  if(!ONE_PLAY)return;
+  try{
+    const v=JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+    if(!v||!Array.isArray(v.res))return;
+    const r=v.res.filter(x=>LOCS[x.k]).map(x=>({loc:LOCS[x.k],g:x.g,d:x.d,s:x.s}));
+    if(!r.length)return;
+    name=v.name||"";res=r;i=Math.min(r.length,N-1);
+    state=r.length>=N?"end":"guess";
+  }catch(_){}
+}
 
 function initMap(){
   gmap=new google.maps.Map($("map"),{
@@ -120,7 +139,7 @@ function render(){
   let h="";
   if(state==="intro"){
     h=`<h1>Landmark Map Tap</h1><p class="mute">Landmark Christmas Challenge</p>
-    <p>${N} Landmark offices. Tap the satellite map where you think each one is, then lock in your guess. The closer you are, the more you score, up to 100 per round. Drag to pan and use the buttons or pinch to zoom.</p>
+    <p>${N} Landmark offices. Tap the satellite map where you think each one is, then lock in your guess. The closer you are, the more you score, up to 100 per round. Drag to pan and use the buttons or pinch to zoom.</p>${ONE_PLAY?`<p class="mute">You only get one go, so take your time.</p>`:""}
     <label>Your name<input id="nm" maxlength="24" placeholder="Shown on your shared result" autocomplete="off"></label>
     <button class="btn" id="go">Start game</button>`;
   }else if(state==="guess"){
@@ -140,7 +159,7 @@ function render(){
     h=`<h2>${t} out of ${N*100}</h2><p class="mute">${t>=N*70?"Seriously good geography.":t>=N*40?"Solid. You know your way around.":"The scenic route, by the look of it."}</p>
     ${res.map(r=>`<div class="row"><span>${esc(r.loc.n)}</span><span>${r.s}</span></div>`).join("")}
     <label>Share your result<textarea id="share" readonly>${esc(share)}</textarea></label>
-    <button class="btn" id="copy">Copy result</button><button class="btn alt" id="again">Play again</button>`;
+    <button class="btn" id="copy">Copy result</button>${ONE_PLAY?`<p class="mute">One go each, so this is your final score. Paste it into the Teams chat.</p>`:`<button class="btn alt" id="again">Play again</button>`}`;
   }
   panel.innerHTML=h;
   if(state==="intro"){const el=$("nm");if(el)el.value=name}
@@ -151,7 +170,7 @@ panel.addEventListener("click",e=>{
   if(b.id==="go"){name=$("nm").value.trim();state="guess";i=0;res=[];guess=null;resetView();draw();render()}
   else if(b.id==="lock"&&guess){
     const l=LOCS[i],d=km([guess.lat,guess.lng],[l.lat,l.lon]);
-    res.push({loc:l,g:guess,d,s:pts(d)});state="result";draw();render();
+    res.push({loc:l,g:guess,d,s:pts(d)});save();state="result";draw();render();
   }else if(b.id==="next"){
     if(i+1<N){i++;state="guess";guess=null;resetView()}else state="end";
     draw();render();
@@ -163,7 +182,7 @@ panel.addEventListener("click",e=>{
   }else if(b.id==="again"){state="intro";guess=null;resetView();draw();render()}
 });
 
-render();
+restore();render();
 if(API_KEY.startsWith("YOUR_")){
   $("map").innerHTML='<p style="padding:24px;color:#fff;background:#13222d;height:100%;margin:0">Add your Google Maps API key at the top of this file (API_KEY) to load the satellite map.</p>';
 }else{
