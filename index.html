@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>Landmark Map Tap: UK Edition (satellite)</title>
+<title>Landmark Map Tap</title>
 <meta name="claude:search" content="A MapTap-style geography guessing game for the UK using Google Maps satellite imagery with labels turned off. Players see a landmark name, tap where it is, and score up to 100 points per round. The map pans and zooms, with a cap on how close players can zoom.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
@@ -133,7 +133,7 @@ function render(){
     <div class="big">+${r.s}</div><p>You were ${fmt(r.d)} km (${fmt(r.d*0.621371)} miles) away.</p>
     <button class="btn" id="next">${i+1<N?"Next location":"See my results"}</button>`;
   }else{
-    const t=total(),share=`Landmark Map Tap, UK edition\n${name?name+": ":""}${t}/${N*100}\n${res.map(r=>tile(r.s)).join("")}`;
+    const t=total(),share=`Landmark Map Tap\n${name?name+": ":""}${t}/${N*100}\n${res.map(r=>tile(r.s)).join("")}`;
     h=`<h2>${t} out of ${N*100}</h2><p class="mute">${t>=N*70?"Seriously good geography.":t>=N*40?"Solid. You know your way around.":"The scenic route, by the look of it."}</p>
     ${res.map(r=>`<div class="row"><span>${esc(r.loc.n)}</span><span>${r.s}</span></div>`).join("")}
     <label>Share your result<textarea id="share" readonly>${esc(share)}</textarea></label>
