@@ -139,7 +139,7 @@ function render(){
   let h="";
   if(state==="intro"){
     h=`<h1>Landmark Map Tap</h1><p class="mute">Landmark Christmas Challenge</p>
-    <p>${N} Landmark offices. Tap the satellite map where you think each one is, then lock in your guess. The closer you are, the more you score, up to 100 per round. Drag to pan and use the buttons or pinch to zoom.</p>${ONE_PLAY?"":`<button class="btn alt" id="again">Play again</button>`}
+    <p>${N} Landmark offices. Tap the satellite map where you think each one is, then lock in your guess. The closer you are, the more you score, up to 100 per round. Drag to pan and use the buttons or pinch to zoom.</p>${ONE_PLAY?`<p class="mute">You only get one go, so take your time.</p>`:""}
     <label>Your name<input id="nm" maxlength="24" placeholder="Shown on your shared result" autocomplete="off"></label>
     <button class="btn" id="go">Start game</button>`;
   }else if(state==="guess"){
@@ -159,7 +159,7 @@ function render(){
     h=`<h2>${t} out of ${N*100}</h2><p class="mute">${t>=N*70?"Seriously good geography.":t>=N*40?"Solid. You know your way around.":"The scenic route, by the look of it."}</p>
     ${res.map(r=>`<div class="row"><span>${esc(r.loc.n)}</span><span>${r.s}</span></div>`).join("")}
     <label>Share your result<textarea id="share" readonly>${esc(share)}</textarea></label>
-    <button class="btn" id="copy">Copy result</button>${ONE_PLAY?`<p class="mute">One go each, so this is your final score. Paste it into the Teams chat.</p>`:`<button class="btn alt" id="again">Play again</button>`}`;
+    <button class="btn" id="copy">Copy result</button>${ONE_PLAY?"":`<button class="btn alt" id="again">Play again</button>`}`;
   }
   panel.innerHTML=h;
   if(state==="intro"){const el=$("nm");if(el)el.value=name}
