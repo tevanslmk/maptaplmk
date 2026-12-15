@@ -139,7 +139,7 @@ function render(){
   let h="";
   if(state==="intro"){
     h=`<h1>Landmark Map Tap</h1><p class="mute">Landmark Christmas Challenge</p>
-    <p>${N} Landmark offices. Tap the satellite map where you think each one is, then lock in your guess. The closer you are, the more you score, up to 100 per round. Drag to pan and use the buttons or pinch to zoom.</p>${ONE_PLAY?`<p class="mute">You only get one go, so take your time.</p>`:""}
+    <p>${N} Landmark offices. Tap the satellite map where you think each one is, then lock in your guess. The closer you are, the more you score, up to 100 per round. Drag to pan and use the buttons or pinch to zoom.</p>${ONE_PLAY?"":`<button class="btn alt" id="again">Play again</button>`}
     <label>Your name<input id="nm" maxlength="24" placeholder="Shown on your shared result" autocomplete="off"></label>
     <button class="btn" id="go">Start game</button>`;
   }else if(state==="guess"){
